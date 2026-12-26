@@ -340,6 +340,9 @@ const SoupGame = forwardRef<SoupGameHandle, Props>(function SoupGame(
             <div className="soup-solution">{puzzle?.solution}</div>
             <div className="restart-btns">
               <button className="btn btn-primary" onClick={() => void brew()}>🍲 새 수프</button>
+              {/* 폰에서는 마스코트가 오른쪽 끝을 가리므로 나가기 버튼을 신고보다 앞에 둔다 */}
+              <button className="btn" onClick={goHome}>🐢 수프 홈으로</button>
+              <button className="btn" onClick={onExit}>🖥️ 바탕화면으로</button>
               {bankId.current && (
                 reportStep === 'done' ? (
                   <span className="report-done">✓ 신고 접수 — 검토 전까지 이 수프는 나오지 않아요</span>
@@ -354,8 +357,6 @@ const SoupGame = forwardRef<SoupGameHandle, Props>(function SoupGame(
                   <button className="btn" onClick={() => setReportStep('selecting')}>⚠ 문제 신고</button>
                 )
               )}
-              <button className="btn" onClick={goHome}>🐢 수프 홈으로</button>
-              <button className="btn" onClick={onExit}>🖥️ 바탕화면으로</button>
             </div>
           </div>
         )}
