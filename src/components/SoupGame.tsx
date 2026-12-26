@@ -38,6 +38,7 @@ interface Props {
   mascot: RefObject<MascotHandle | null>;
   push: (line: string) => void;
   applyBalance: (n: number) => void;
+  /** 창을 접고 바탕화면(게임 선택)으로 나간다 */
   onExit: () => void;
   /** 지금이 이 게임의 첫 화면인지 알려준다 — 창 상단 "처음으로" 표시 여부 판단용 */
   onAtHomeChange?: (atHome: boolean) => void;
@@ -273,7 +274,7 @@ const SoupGame = forwardRef<SoupGameHandle, Props>(function SoupGame(
             </div>
             <div className="soup-intro-btns">
               <button className="btn btn-primary" onClick={() => void brew()}>🍲 수프 끓이기 시작!</button>
-              <button className="btn" onClick={onExit}>↩ 카테고리로</button>
+              <button className="btn" onClick={onExit}>🖥️ 바탕화면으로</button>
             </div>
           </div>
         </div>
@@ -353,7 +354,8 @@ const SoupGame = forwardRef<SoupGameHandle, Props>(function SoupGame(
                   <button className="btn" onClick={() => setReportStep('selecting')}>⚠ 문제 신고</button>
                 )
               )}
-              <button className="btn" onClick={onExit}>↩ 카테고리로</button>
+              <button className="btn" onClick={goHome}>🐢 수프 홈으로</button>
+              <button className="btn" onClick={onExit}>🖥️ 바탕화면으로</button>
             </div>
           </div>
         )}

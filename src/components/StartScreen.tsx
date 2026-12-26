@@ -9,10 +9,11 @@ import type { TextTier } from '../types';
 export interface StartConfig {
   categoryKey: string;
   categoryLabel: string;
-  /** 프리셋 카테고리의 상세 출제 범위 (자유 입력이면 빈 문자열) */
+  /** 카테고리의 상세 출제 범위 */
   categoryPrompt: string;
-  /** 프리셋 카테고리의 배경 테마 (자유 입력이면 undefined → back 유지) */
+  /** 카테고리의 배경 테마 (없으면 back 유지) */
   categoryBg?: 'garden' | 'kitchen' | 'lib';
+  /** 주제 직접 입력을 없애서 지금은 항상 빈 문자열이다 */
   theme: string;
   difficulty: Difficulty;
   tier: TextTier;
@@ -25,31 +26,15 @@ interface Props {
   onStart: (cfg: StartConfig) => void;
 }
 
-const CUSTOM_KEY = '__custom__';
-
 export default function StartScreen({ busy, onStart }: Props) {
   const [catKey, setCatKey] = useState<string>(CATEGORIES[0].key);
-  const [customCat, setCustomCat] = useState('');
-  const [theme, setTheme] = useState('');
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
   const [tier, setTier] = useState<TextTier>('quiz_gen');
 
-  const isCustom = catKey === CUSTOM_KEY;
-  const categoryLabel = isCustom
-    ? customCat.trim() || '자유 주제'
-    : CATEGORIES.find((c) => c.key === catKey)?.label ?? '인물';
-  const categoryPrompt = isCustom
-    ? ''
-    : CATEGORIES.find((c) => c.key === catKey)?.prompt ?? '';
-  const categoryBg = isCustom
-    ? undefined
-    : CATEGORIES.find((c) => c.key === catKey)?.bg;
-
-  const canStart = !busy && (!isCustom || customCat.trim().length > 0);
-
   function start(examMode: ExamMode) {
-    if (!canStart) return;
-    onStart({ categoryKey: isCustom ? '' : catKey, categoryLabel, categoryPrompt, categoryBg, theme: theme.trim(), difficulty, tier, examMode });
+    if (busy) return;
+    const cat = CATEGORIES.find((c) => c.key === catKey) ?? CATEGORIES[0];
+    onStart({ categoryKey: cat.key, categoryLabel: cat.label, categoryPrompt: cat.prompt, categoryBg: cat.bg, theme: '', difficulty, tier, examMode });
   }
 
   return (
@@ -72,23 +57,7 @@ export default function StartScreen({ busy, onStart }: Props) {
                   {c.label}
                 </button>
               ))}
-              <button
-                className={`cat-btn ${isCustom ? 'active' : ''}`}
-                onClick={() => setCatKey(CUSTOM_KEY)}
-              >
-                <span className="cat-emoji">✏️</span>
-                직접 입력
-              </button>
             </div>
-            {isCustom && (
-              <input
-                className="text-input"
-                style={{ marginTop: 8 }}
-                placeholder="예) K-POP 아이돌, 그리스 신화, 마블 히어로…"
-                value={customCat}
-                onChange={(e) => setCustomCat(e.target.value)}
-              />
-            )}
           </div>
 
 
@@ -96,17 +65,6 @@ export default function StartScreen({ busy, onStart }: Props) {
 
         {/* 오른쪽: 세부 설정 + 시작 */}
         <div className="start-settings">
-          <div className="ctl-group">
-            <label className="ctl-label">◆ 세부 주제·컨셉 (선택)</label>
-            <input
-              className="text-input"
-              placeholder="비워두면 초텐쨩이 알아서 골라줘!"
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') start('center'); }}
-            />
-          </div>
-
           <div className="ctl-group">
             <label className="ctl-label">◆ 난이도</label>
             <div className="seg">
@@ -142,10 +100,10 @@ export default function StartScreen({ busy, onStart }: Props) {
           )}
 
           <div className="start-modes">
-            <button className="btn btn-primary" onClick={() => start('center')} disabled={!canStart}>
+            <button className="btn btn-primary" onClick={() => start('center')} disabled={busy}>
               {busy ? '초텐쨩이 문제 내는 중… ✦' : `🎯 센터시험 (${CENTER_QUESTIONS}문제 총점)`}
             </button>
-            <button className="btn btn-lav start-mock-btn" onClick={() => start('mock')} disabled={!canStart}>
+            <button className="btn btn-lav start-mock-btn" onClick={() => start('mock')} disabled={busy}>
               📝 모의시험 (자유 연습)
             </button>
           </div>
